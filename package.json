@@ -1,0 +1,10 @@
+{
+  "name": "bingo-multiplayer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vanilla JS multiplayer bingo with admin and player modes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

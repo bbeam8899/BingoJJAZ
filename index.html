@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bingo Multiplayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;700;800&family=Poppins:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css">
+</head>
+<body>
+  <main class="app">
+    <div class="wrapper">
+      <section class="mode-switch glass" aria-label="Mode switch">
+        <button id="adminModeBtn" class="mode-btn" type="button">Admin Mode</button>
+        <button id="playerModeBtn" class="mode-btn active" type="button">Player Mode</button>
+      </section>
+
+      <section class="setup-card glass">
+        <div id="adminSetup" class="setup-panel hidden" aria-label="Admin setup">
+          <div class="setup-grid">
+            <label class="field" for="adminNameInput">
+              <span class="field-label">Admin Name</span>
+              <input id="adminNameInput" type="text" maxlength="32" placeholder="Host / Streamer">
+            </label>
+            <label class="field" for="adminMapInput">
+              <span class="field-label">Map Name</span>
+              <input id="adminMapInput" type="text" maxlength="32" placeholder="Split / Lotus / Haven">
+            </label>
+            <label class="field" for="adminRoomInput">
+              <span class="field-label">Room Code</span>
+              <input id="adminRoomInput" type="text" maxlength="10" placeholder="Optional">
+            </label>
+            <label class="field" for="adminKeyInput">
+              <span class="field-label">Admin Key</span>
+              <input id="adminKeyInput" type="password" maxlength="64" placeholder="Private Admin Key">
+            </label>
+          </div>
+          <div class="action-row">
+            <button id="createRoomBtn" class="primary-btn" type="button">Create Room</button>
+            <button id="unlockAdminBtn" class="ghost-btn" type="button">Unlock Admin</button>
+            <button id="randomCallBtn" class="secondary-btn" type="button" disabled>Call Random</button>
+            <button id="resetCallsBtn" class="ghost-btn" type="button" disabled>Reset Calls</button>
+          </div>
+          <p id="adminHelperText" class="helper-text">Admin creates the room and calls the words. Every player in that room receives updates in realtime.</p>
+        </div>
+
+        <div id="playerSetup" class="setup-panel" aria-label="Player setup">
+          <div class="setup-grid player-grid">
+            <label class="field" for="playerNameInput">
+              <span class="field-label">Player Name</span>
+              <input id="playerNameInput" type="text" maxlength="32" placeholder="Your Name">
+            </label>
+            <label class="field" for="playerRoomInput">
+              <span class="field-label">Room Code</span>
+              <input id="playerRoomInput" type="text" maxlength="10" placeholder="Enter Room Code">
+            </label>
+          </div>
+          <div class="action-row">
+            <button id="joinRoomBtn" class="primary-btn" type="button">Join Room</button>
+            <button id="shuffleBoardBtn" class="secondary-btn" type="button" disabled>Shuffle My Board</button>
+          </div>
+          <p class="helper-text">Players get their own bingo board from the room word pool and matching tiles are highlighted automatically.</p>
+        </div>
+      </section>
+
+      <section class="status-strip glass" aria-live="polite">
+        <div class="status-item">ROOM <strong id="roomCodeLabel">-</strong></div>
+        <div class="status-item">MODE <strong id="modeLabel">PLAYER</strong></div>
+        <div class="status-item">MAP <strong id="mapLabel" class="accent-text">UNKNOWN MAP</strong></div>
+        <div class="status-item">LIVE <strong id="liveCountLabel">0</strong></div>
+      </section>
+
+      <section class="status-bar glass" aria-live="polite">
+        PLAYER: <strong id="displayName">PLAYER</strong> | MAP: <strong id="displayMap" class="map-value">UNKNOWN MAP</strong>
+      </section>
+
+      <div class="bingo-title" aria-hidden="true">
+        <span>B</span>
+        <span>I</span>
+        <span>N</span>
+        <span>G</span>
+        <span>O</span>
+      </div>
+
+      <section class="content-grid">
+        <article class="board-panel glass">
+          <div id="playerBoardView">
+            <header class="panel-head">
+              <div>
+                <p class="eyebrow">Player Board</p>
+                <h2>Your Bingo Card</h2>
+              </div>
+              <span id="boardStatusBadge" class="panel-badge">Waiting for room</span>
+            </header>
+            <div id="board" class="board" aria-label="Player bingo board"></div>
+          </div>
+
+          <div id="adminCallView" class="hidden">
+            <header class="panel-head">
+              <div>
+                <p class="eyebrow">Admin Controls</p>
+                <h2>Call Keywords</h2>
+              </div>
+              <span class="panel-badge">Realtime</span>
+            </header>
+            <div id="callGrid" class="call-grid" aria-label="Admin call grid"></div>
+          </div>
+        </article>
+
+        <aside class="side-panel glass">
+          <section class="side-section">
+            <div class="panel-head compact">
+              <div>
+                <p class="eyebrow">Room Info</p>
+                <h3>Session Status</h3>
+              </div>
+              <span id="connectionDot" class="connection-dot offline"></span>
+            </div>
+            <div class="info-list">
+              <div class="info-row">
+                <span>Last Call</span>
+                <strong id="lastCallLabel">-</strong>
+              </div>
+              <div class="info-row">
+                <span>Called Total</span>
+                <strong id="calledTotalLabel">0</strong>
+              </div>
+              <div class="info-row">
+                <span>Connection</span>
+                <strong id="connectionLabel">Offline</strong>
+              </div>
+            </div>
+          </section>
+
+          <section id="shareSection" class="side-section hidden">
+            <div class="panel-head compact">
+              <div>
+                <p class="eyebrow">Share Room</p>
+                <h3>Invite Players</h3>
+              </div>
+            </div>
+            <label class="mini-field" for="shareLinkInput">
+              <span>Player Link</span>
+              <div class="inline-copy">
+                <input id="shareLinkInput" type="text" readonly>
+                <button id="copyShareBtn" class="tiny-btn" type="button">Copy</button>
+              </div>
+            </label>
+            <label class="mini-field" for="adminLinkInput">
+              <span>Admin Private Link</span>
+              <div class="inline-copy">
+                <input id="adminLinkInput" type="text" readonly>
+                <button id="copyAdminLinkBtn" class="tiny-btn" type="button">Copy</button>
+              </div>
+            </label>
+          </section>
+
+          <section class="side-section">
+            <div class="panel-head compact">
+              <div>
+                <p class="eyebrow">Live Calls</p>
+                <h3>Called Words</h3>
+              </div>
+            </div>
+            <div id="calledWords" class="called-words"></div>
+          </section>
+        </aside>
+      </section>
+
+      <p id="hintText" class="legend">Join a room to get your own bingo board. Admin calls are synced to everyone watching that room.</p>
+    </div>
+  </main>
+
+  <div id="bingoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bingoTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="reward-frame">
+        <img id="rewardImage" alt="Bingo reward preview">
+      </div>
+      <h2 id="bingoTitle">BINGO!</h2>
+      <p id="bingoMessage">ยินดีด้วยคุณได้ BINGO แล้ว เชิญรับของขวัญที่ Discord</p>
+      <a id="discordLink" class="discord-link" href="https://discord.gg/jFmW4hjY" target="_blank" rel="noreferrer">Discord : https://discord.gg/jFmW4hjY</a>
+      <button id="closeModal" type="button">ปิด</button>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
